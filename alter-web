@@ -1,0 +1,6 @@
+#!/bin/zsh
+# ALTER in the browser. Made by Ardit, open source project.
+# Starts the local voice engine if it isn't running, then opens http://127.0.0.1:7870
+here="${0:A:h}"
+export VOICE_CLONER_ENGINE="$here/VoiceEngine/indextts2"
+exec /usr/bin/python3 "$here/VoiceWeb/serve.py" --open "$@"

@@ -1,0 +1,36 @@
+# Build output
+.build/
+**/.build/
+.swiftpm/
+VoiceCloner/VoiceCloner.app/
+*.xcodeproj/xcuserdata/
+
+# Editors and macOS
+.vscode/
+.idea/
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+*.log
+
+# Voice engine: only ALTER's own files are published. Model weights, Python environments,
+# your recorded voices (data/) and generated clips (outputs/) stay on your Mac.
+/VoiceEngine/*
+!/VoiceEngine/indextts2/
+/VoiceEngine/indextts2/*
+!/VoiceEngine/indextts2/.gitignore
+!/VoiceEngine/indextts2/cloner_server.py
+!/VoiceEngine/indextts2/perform.py
+!/VoiceEngine/indextts2/audio_cleanup.py
+!/VoiceEngine/indextts2/fast_mlx.py
+!/VoiceEngine/indextts2/environment.py
+!/VoiceEngine/indextts2/local_hf.py
+!/VoiceEngine/indextts2/setup_models.py
+!/VoiceEngine/indextts2/prepare_mlx.py
+!/VoiceEngine/indextts2/test_audio_cleanup.py
+!/VoiceEngine/indextts2/cloner.sh
+!/VoiceEngine/indextts2/run-python.sh
+!/VoiceEngine/indextts2/setup.sh
+!/VoiceEngine/indextts2/setup_mlx.sh

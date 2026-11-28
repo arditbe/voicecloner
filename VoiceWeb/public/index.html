@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ALTER</title>
+  <meta name="description" content="Clone your voice on your own Mac, then make it say, sing or rap anything.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c26cf'/%3E%3Cpath d='M8 44 L18 30 L24 38 L32 16 L40 36 L46 28 L56 44' fill='none' stroke='%23eeff5c' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/Anybody.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-view="boot">
+  <canvas id="terrain" aria-hidden="true"></canvas>
+
+  <header class="bar">
+    <a class="mark" id="mark" href="#" aria-label="ALTER">ALTER</a>
+    <nav class="bar-right" aria-label="Voice and clips">
+      <span class="engine" id="engine" role="status"><i></i><span>Starting</span></span>
+      <button class="voice-switch" id="voiceSwitch" type="button" aria-haspopup="menu" aria-expanded="false" hidden>
+        <span class="voice-name" id="voiceName"></span>
+        <span class="dots" id="voiceDots" aria-hidden="true"></span>
+      </button>
+      <button class="chip" id="clipsToggle" type="button" aria-controls="clips" aria-expanded="false" hidden>
+        Clips <span class="count" id="clipCount"></span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Boot: one big load moment -->
+    <section class="view" id="boot" aria-labelledby="bootMark">
+      <div class="content">
+        <h1 class="giant" id="bootMark">ALTER</h1>
+        <p class="lede" id="bootStage">Starting the voice engine…</p>
+        <div class="boot-error" id="bootError" hidden>
+          <p id="bootErrorText"></p>
+          <button class="primary" id="bootRetry" type="button">Try again</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Name a new voice, with a live mic check in the landscape -->
+    <section class="view" id="name" aria-labelledby="nameTitle">
+      <div class="content narrow">
+        <h1 class="headline" id="nameTitle">Name your voice.</h1>
+        <input class="big-input" id="nameInput" maxlength="60" autocomplete="off" spellcheck="false" placeholder="My voice" aria-label="Voice name">
+        <div class="mic-row">
+          <label class="mic">
+            <span>Microphone</span>
+            <select id="micSelect"></select>
+          </label>
+          <span class="hint" id="micHint">Say something. The landscape is listening.</span>
+        </div>
+        <p class="note">You’ll read six short lines out loud, each in a different mood. Only the first one is required, and it takes about two minutes. Record your own voice, or one you have permission to use.</p>
+        <p class="error" id="nameError" role="alert" hidden></p>
+        <div class="actions">
+          <button class="primary" id="startSetup" type="button">Start recording</button>
+          <button class="ghost" id="useRecordings" type="button">Clone from recordings instead</button>
+          <button class="ghost" id="nameBack" type="button" hidden>Back to the studio</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Read six lines, hands-free -->
+    <section class="view" id="setup" aria-labelledby="setupLine">
+      <ol class="takes" id="takeSteps" aria-label="Takes"></ol>
+      <div class="content">
+        <p class="direction" id="direction"></p>
+        <p class="read" id="setupLine"></p>
+        <div class="setup-status" id="setupStatus" aria-live="polite"></div>
+        <div class="setup-foot">
+          <label class="mic">
+            <span>Microphone</span>
+            <select id="micSelect2"></select>
+          </label>
+          <div class="actions">
+            <button class="ghost" id="skipTake" type="button">Skip this one</button>
+            <button class="ghost" id="cancelSetup" type="button">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Clone from recordings that already exist -->
+    <section class="view" id="import" aria-labelledby="importTitle">
+      <div class="content">
+        <h1 class="headline" id="importTitle">Clone from recordings.</h1>
+        <p class="lede">Voice memos, a podcast, an interview, a video: anything where one person talks. ALTER listens through each file and lights up its clearest 14 seconds. Drag the light to use a different part.</p>
+        <div class="import-top">
+          <label class="field">
+            <span>Name</span>
+            <input class="big-input" id="importName" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Their voice">
+          </label>
+          <button class="dropzone" id="dropzone" type="button">
+            <strong>Drop recordings here</strong>
+            <span>or click to choose files. wav, mp3, m4a, aac, flac, ogg, mp4, mov…</span>
+          </button>
+          <input type="file" id="fileInput" accept="audio/*,video/*,.m4a,.aac,.flac,.ogg,.opus,.webm,.mkv" multiple hidden>
+        </div>
+        <ol class="recordings" id="recordings" aria-label="Recordings"></ol>
+        <label class="consent">
+          <input type="checkbox" id="consent">
+          <span>This is my voice, or the person agreed to have their voice cloned. I won’t use it to fool anyone.</span>
+        </label>
+        <p class="error" id="importError" role="alert" hidden></p>
+        <div class="actions">
+          <button class="primary" id="importGo" type="button" disabled>Clone this voice</button>
+          <button class="ghost" id="importBack" type="button">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Setup finished -->
+    <section class="view" id="done" aria-labelledby="doneTitle">
+      <div class="content narrow">
+        <h1 class="headline" id="doneTitle"></h1>
+        <p class="lede" id="doneText"></p>
+        <div class="actions">
+          <button class="primary" id="hearAlter" type="button">Hear your alter</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Studio -->
+    <section class="view" id="studio" aria-label="Studio">
+      <div class="content">
+        <label class="visually-hidden" for="script">What your alter says</label>
+        <textarea class="script" id="script" rows="2" spellcheck="false" maxlength="2000"></textarea>
+        <div class="deliveries" id="deliveries" role="radiogroup" aria-label="Delivery"></div>
+        <div class="controls">
+          <div class="options" id="options"></div>
+          <div class="go">
+            <span class="status" id="studioStatus" aria-live="polite"></span>
+            <button class="primary big" id="speak" type="button"><span id="speakLabel">Speak</span><kbd>⌘↵</kbd></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Clips -->
+  <aside class="drawer" id="clips" aria-label="Clips" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>Clips</h2>
+      <button class="ghost small" id="clipsClose" type="button">Close</button>
+    </div>
+    <p class="drawer-note" id="clipsEmpty">Everything your alter says is saved here.</p>
+    <ol class="clip-list" id="clipList"></ol>
+  </aside>
+
+  <!-- Voices -->
+  <div class="menu" id="voiceMenu" role="menu" hidden>
+    <div class="menu-section">
+      <button type="button" role="menuitem" id="newVoice">New voice with the mic</button>
+      <button type="button" role="menuitem" id="newFromRecordings">New voice from recordings</button>
+    </div>
+    <div class="menu-section" id="voiceList"></div>
+    <div class="menu-section" id="voiceTakes"></div>
+    <div class="menu-section menu-actions">
+      <button type="button" role="menuitem" id="renameVoice">Rename</button>
+      <button type="button" role="menuitem" class="danger" id="deleteVoice">Delete</button>
+    </div>
+  </div>
+
+  <p class="credit">Made by Ardit. Open source. Runs on this Mac.</p>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

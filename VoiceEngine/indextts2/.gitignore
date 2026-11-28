@@ -1,0 +1,9 @@
+.bootstrap/
+.cache/
+vendor/
+models/
+models-mlx-*/
+data/
+outputs/
+__pycache__/
+*.log

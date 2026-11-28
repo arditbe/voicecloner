@@ -1,0 +1,13 @@
+#!/bin/zsh
+# ALTER: clone your voice from the terminal. Made by Ardit, open source project.
+# Builds itself the first time (and again after source changes), then runs.
+emulate -L zsh
+here="${0:A:h}"
+pkg="$here/VoiceCloner"
+bin="$pkg/.build/release/alter"
+if [[ ! -x "$bin" ]] || [[ -n "$(find -L "$pkg/Sources/Alter" "$pkg/Package.swift" -newer "$bin" -print -quit 2>/dev/null)" ]]; then
+  print -P "%F{magenta}Building ALTER…%f"
+  swift build -c release --package-path "$pkg" --product alter >&2 || exit 1
+fi
+export VOICE_CLONER_ENGINE="$here/VoiceEngine/indextts2"
+exec "$bin" "$@"
